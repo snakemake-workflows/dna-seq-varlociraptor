@@ -49,14 +49,15 @@ calling:
     moderate: "'MODERATE' in ANN['IMPACT']"
   fdr-control:
     threshold: 0.05
-    local: true
-    events: 
+    mode: local-smart
+    events:
       present:
         report: false
-        varlociraptor: 
-          - x
+        varlociraptor:
           - y
           - both
+        as_artifact:
+          - x
         filter: moderate
         desc: Variants with moderate impact
 
@@ -91,7 +92,7 @@ params:
     # add extra arguments for varlociraptor call
     # For example, in case of panel data consider to omit certain bias estimations
     # which might be misleading because all reads of an amplicon have the sample start
-    # position, strand etc. (--omit-strand-bias, --omit-read-position-bias, 
+    # position, strand etc. (--omit-strand-bias, --omit-read-position-bias,
     # --omit-softclip-bias, --omit-read-orientation-bias).
     call: ""
     # Add extra arguments for varlociraptor preprocess. By default, we limit the depth to 200.

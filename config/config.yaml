@@ -205,9 +205,16 @@ calling:
           # Add varlociraptor events to aggregated over.
           # The probability for the union of these events is used for controlling
           # the FDR.
-          - present
           - somatic_tumor_high
           - somatic_tumor_medium
+        # # Optionally name varlociraptor events that shall be considered as an artifact
+        # # (in addition to the default artifact event of varlociraptor).
+        # # Only relevent in local-smart/global-smart fdr-control mode.
+        # # An example use case is FFPE filtering, where one might have special
+        # # FFPE artifact events, see
+        # # https://varlociraptor.github.io/varlociraptor-scenarios/scenarios/ffpe-artifact-handling
+        # as_artifact:
+        # - present
         filter: # myfilter
           # Add any number of filters here.
           # A single filter can be set as string.
