@@ -117,6 +117,11 @@ properties:
     properties:
       activate:
         type: boolean
+      label_dependency:
+        type: object
+        properties:
+          min_recurrence:
+            type: integer
       stratify:
         type: object
         properties:
@@ -165,14 +170,7 @@ properties:
           annotation_fields:
             type: array
             items:
-               anyOf:
-                - type: string
-                - type: object
-                  properties:
-                    name:
-                      type: string
-                    expr:
-                      type: string
+              type: string
     generate_excel:
       type: boolean
     required:
@@ -210,6 +208,10 @@ properties:
             type: boolean
       scenario:
         type: string
+      infer_genotypes:
+        type: boolean
+      atomize:
+        type: boolean
       filter:
         $ref: "#/definitions/filterentry"
         description: "a map of <filtername: string> pairs"
@@ -247,6 +249,12 @@ properties:
         type: boolean
 
   calc_consensus_reads:
+    type: object
+    properties:
+      activate:
+        type: boolean
+
+  sample_swaps:
     type: object
     properties:
       activate:
@@ -337,8 +345,13 @@ properties:
       freebayes:
         type: object
         properties:
-          min_allele_frequency:
+          min_alternate_fraction:
             type: number
+          extra:
+            type: string
+          use_best_n_alleles:
+            type: integer
+            minimum: 1
     required:
       - gatk
       - picard

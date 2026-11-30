@@ -141,6 +141,15 @@ def is_activated(xpath, default=False):
     return bool(c.get("activate", default))
 
 
+def get_freebayes_use_best_n_alleles():
+    # Cap the number of alleles freebayes evaluates per site. Unset means freebayes' default
+    # (all alleles), which can take days on a single high coverage low complexity region.
+    n = lookup(dpath="params/freebayes/use_best_n_alleles", within=config, default=None)
+    if n is None:
+        return ""
+    return f"--use-best-n-alleles {n}"
+
+
 custom_alignment_props = (
     (
         pd.read_csv(
@@ -274,6 +283,14 @@ def get_final_output(wildcards):
         final_output.append(varpubs_update_cache())
     if is_activated("population/db"):
         final_output.append(lookup(dpath="population/db/path", within=config))
+
+    if is_activated("sample_swaps"):
+        final_output.extend(
+            collect(
+                "results/plots/all.putative_swaps.{type}.html",
+                type=["graph", "heatmap"],
+            )
+        )
 
     return final_output
 
@@ -1025,17 +1042,17 @@ def get_fdr_control_params(wildcards):
 
 
 def get_fixed_candidate_calls(ext="bcf"):
-    def inner(wildcards):
+    def inner(wildcards, ext=ext):
         if wildcards.caller == "delly":
-            return expand(
-                "results/candidate-calls/delly/{{group}}/{{group}}.no_bnds.{ext}",
-                ext=ext,
+            return f"results/candidate-calls/delly/{{group}}/{{group}}.no_bnds.{ext}"
+        elif wildcards.caller == "freebayes" and lookup(
+            "calling/atomize", within=config, default=False
+        ):
+            return (
+                f"results/atomized-candidate-calls/{{caller}}/{{group}}/{{group}}.{ext}"
             )
         else:
-            return expand(
-                "results/candidate-calls/{{caller}}/{{group}}/{{group}}.{ext}",
-                ext=ext,
-            )
+            return f"results/candidate-calls/{{caller}}/{{group}}/{{group}}.{ext}"
 
     return inner
 
@@ -1135,10 +1152,23 @@ def get_varlociraptor_obs_args(wildcards, input):
     ]
 
 
-def get_varlociraptor_params(wildcards, params):
-    if wildcards.caller == "arriba":
-        params += " --propagate-info-fields GENE_NAME GENE_ID EXON_NUMBER"
-    return params
+def get_varlociraptor_params(subcommand):
+    params = ""
+    if subcommand == "preprocess":
+        params += config["params"]["varlociraptor"]["preprocess"]
+        if lookup("calling/atomize", within=config, default=False):
+            params += " --atomic-candidate-variants "
+    elif subcommand == "call":
+        params += config["params"]["varlociraptor"]["call"]
+    else:
+        assert False, f"Unsupported subcommand: {subcommand}"
+
+    def inner(wildcards, params=params):
+        if wildcards.caller == "arriba":
+            params += " --propagate-info-fields GENE_NAME GENE_ID EXON_NUMBER"
+        return params
+
+    return inner
 
 
 wildcard_constraints:
@@ -1277,7 +1307,7 @@ def get_annotation_fields_for_tables(wildcards):
         "Consequence",
         "Feature",
         "Gene",
-        "gnomADg_AF",
+        "MAX_AF",
         "HGVSc",
         "HGVSg",
         "HGVSp",
@@ -1326,7 +1356,8 @@ def get_annotation_fields_for_tables(wildcards):
     ):
         annotation_fields += ["VARPUBS_PMIDS", "VARPUBS_SUMMARY"]
 
-    return annotation_fields
+    # drop duplicates (e.g. a plugin field also listed in the config), keeping order
+    return list(dict.fromkeys(annotation_fields))
 
 
 def get_info_fusion_fields_for_tables(wildcards):
@@ -1389,6 +1420,7 @@ def get_vembrane_config(wildcards, input):
     }
 
     def append_items(items, renames, field_func, header_func=None):
+        added = []
         for item in items:
             if item in renames:
                 header_name = renames[item]["name"]
@@ -1400,6 +1432,8 @@ def get_vembrane_config(wildcards, input):
                 parts_field = field_func(item)
                 header_name = header_func(item) if header_func else item
             columns_dict[parts_field] = header_name
+            added.append(parts_field)
+        return added
 
     # FORMAT fields
     format_fields_names = {
@@ -1462,12 +1496,40 @@ def get_vembrane_config(wildcards, input):
             "CLIN_SIG": {
                 "name": "clinical significance",
             },
-            "gnomADg_AF": {
-                "name": "gnomad genome af",
+            "MAX_AF": {
+                "name": "max population frequency",
             },
             "EXON": {
                 "name": "exon",
                 "expr": "ANN['EXON'].raw",
+            },
+            # range-typed in vembrane, like EXON and Protein_position
+            "INTRON": {
+                "name": "intron",
+                "expr": "ANN['INTRON'].raw",
+            },
+            "cDNA_position": {
+                "name": "cdna position",
+                "expr": "ANN['cDNA_position'].raw",
+            },
+            "CDS_position": {
+                "name": "cds position",
+                "expr": "ANN['CDS_position'].raw",
+            },
+            # prediction-score mappings in vembrane, which its parquet writer
+            # cannot store; rebuild the VEP string, e.g. deleterious(0.01)
+            "SIFT": {
+                "name": "sift",
+                "expr": "';'.join(f'{k}({round(v, 3)})' for k, v in ANN['SIFT'].items())",
+            },
+            "PolyPhen": {
+                "name": "polyphen",
+                "expr": "';'.join(f'{k}({round(v, 3)})' for k, v in ANN['PolyPhen'].items())",
+            },
+            # also a mapping, and not defined for a record without a domain
+            "DOMAINS": {
+                "name": "domains",
+                "expr": "';'.join('%s:%s' % (k, ','.join(v)) for k, v in ANN['DOMAINS'].items()) if ANN['DOMAINS'] else ''",
             },
             "SpliceAI_pred_DS_AG": {
                 "name": "spliceai acceptor gain",
@@ -1494,12 +1556,14 @@ def get_vembrane_config(wildcards, input):
             rename_ann_fields["VARPUBS_SUMMARY"] = {"name": "varpubs summary"}
 
         annotation_fields = get_annotation_fields_for_tables(wildcards)
-        append_items(
+        annotation_exprs = append_items(
             annotation_fields,
             rename_ann_fields,
             "ANN['{}']".format,
             lambda x: x.lower(),
         )
+    else:
+        annotation_exprs = []
     # determine a stable sort order, to avoid implicit assumptions about field
     # order; downstream scripts split-call-tables.py and
     # join_fusion_partner.py will remove columns they respectively don't need
@@ -1518,7 +1582,7 @@ def get_vembrane_config(wildcards, input):
         # variants only
         "ANN['Consequence']",
         "ANN['CLIN_SIG']",
-        "ANN['gnomADg_AF']",
+        "ANN['MAX_AF']",
         "ANN['EXON'].raw",
         "ANN['REVEL']",
         "ANN['CADD_PHRED']",
@@ -1579,6 +1643,8 @@ def get_vembrane_config(wildcards, input):
             "ANN['HGVSg']",
             # only needed for variants in datavzrd_variants_calls
             "ANN['Feature']",
+            # only needed for the AlphaMissense linkout in datavzrd_variants_calls
+            "ANN['SWISSPROT']",
             "INFO['END']",
         ]
     )
@@ -1593,6 +1659,13 @@ def get_vembrane_config(wildcards, input):
                 "ANN['VARPUBS_PMIDS']",
             ]
         )
+
+    # annotation fields without a fixed position above, e.g. the ones requested
+    # via tables/output/annotation_fields, go right before CHROM, in the order
+    # of the annotation fields
+    for expr in annotation_exprs:
+        if expr not in sort_order:
+            sort_order.insert(sort_order.index("CHROM"), expr)
     # sort columns, keeping only those in sort_order
     sorted_columns_dict = {k: columns_dict[k] for k in sort_order if k in columns_dict}
     join_items = ", ".join
@@ -1694,7 +1767,7 @@ def get_datavzrd_data(calling_type="variants"):
         filetype = "variants.postprocessed"
     else:
         raise ValueError(f"Unsupported calling type: {calling_type}")
-    pattern = "results/tables/{group}/{group}.{event}.{filetype}.fdr-controlled.tsv"
+    pattern = "results/tables/{group}/{group}.{event}.{filetype}.fdr-controlled.parquet"
 
     def inner(wildcards):
         return expand(
@@ -1710,7 +1783,7 @@ def get_datavzrd_data(calling_type="variants"):
 def get_oncoprint_input(wildcards):
     groups = get_report_batch("variants")
     return expand(
-        "results/tables/{group}/{group}.{event}.variants.postprocessed.fdr-controlled.tsv",
+        "results/tables/{group}/{group}.{event}.variants.postprocessed.fdr-controlled.parquet",
         group=groups,
         event=wildcards.event,
     )
@@ -1719,10 +1792,10 @@ def get_oncoprint_input(wildcards):
 def get_variant_oncoprint_tables(wildcards, input):
     if input.variant_oncoprints:
         oncoprint_dir = input.variant_oncoprints
-        valid = re.compile(r"^[^/]+\.tsv$")
+        valid = re.compile(r"^[^/]+\.parquet$")
         tables = [f for f in os.listdir(oncoprint_dir) if valid.match(f)]
-        assert all(table.endswith(".tsv") for table in tables)
-        genes = [gene_table[:-4] for gene_table in tables]
+        assert all(table.endswith(".parquet") for table in tables)
+        genes = [gene_table[:-8] for gene_table in tables]
         return list(
             zip(genes, expand(f"{oncoprint_dir}/{{oncoprint}}", oncoprint=tables))
         )
@@ -1795,9 +1868,11 @@ def get_oncoprint(oncoprint_type):
                 f"results/tables/oncoprints/{wildcards.batch}.{wildcards.event}"
             )
             if oncoprint_type == "gene":
-                return f"{oncoprint_path}/gene-oncoprint.tsv"
+                return f"{oncoprint_path}/gene-oncoprint.parquet"
             elif oncoprint_type == "variant":
                 return f"{oncoprint_path}/variant-oncoprints"
+            elif oncoprint_type == "color_domains":
+                return f"{oncoprint_path}/color-domains.json"
             else:
                 raise ValueError(f"bug: unsupported oncoprint type {oncoprint_type}")
         else:

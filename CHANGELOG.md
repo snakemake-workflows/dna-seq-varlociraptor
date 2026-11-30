@@ -1,5 +1,77 @@
 # Changelog
 
+## [6.12.0](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.11.4...v6.12.0) (2026-11-18)
+
+
+### Features
+
+* add ProtVar linkout for missense and stop-gained variants ([#474](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/474)) ([5d03db2](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/5d03db2459a9f8bdf75bbb2b626a8130ece2d107))
+* make sample swap analysis optional ([#488](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/488)) ([37ca6c2](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/37ca6c27a2f00600285f2195552d56b96ca57cdf))
+
+
+### Bug Fixes
+
+* keep HIGH impact variants in the default candidate filter ([#490](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/490)) ([364cb2b](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/364cb2b9704d8fc7eed7d90ee8c2e3769bc27b59))
+* repair the linkouts in the variant oncoprint ([#475](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/475)) ([1667955](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/166795555529052cc2f053c772abf4855683f428))
+* unpin patch version in vembrane.yaml, to pull in bug fixes ([#487](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/487)) ([089b590](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/089b590366bd4f438d252865bee2a5783797ea41))
+
+## [6.11.4](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.11.3...v6.11.4) (2026-10-28)
+
+
+### Bug Fixes
+
+* explicitly specify sample columns as `pl.String` during TSV reading for the somalier sample swap plot ([#486](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/486)) ([e41238f](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/e41238fca4df2c104df999a853e2521849c1ec8d))
+* keep user-requested annotation fields in vembrane tables ([#484](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/484)) ([5a8f382](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/5a8f382b150b0396d60929642881083d6127707b))
+
+## [6.11.3](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.11.2...v6.11.3) (2026-10-19)
+
+
+### Bug Fixes
+
+* activate flag --atomic-candidate-variants for varlociraptor preprocess in case of atomize: true ([#482](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/482)) ([18c0978](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/18c0978f3b224e385af03790c9b6a805e899b9c5))
+
+## [6.11.2](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.11.1...v6.11.2) (2026-10-19)
+
+
+### Bug Fixes
+
+* if enabled, atomize freebayes variants immediately after calling so that varlociraptor can classify each atom individually (otherwise, one risks e.g. spurious non-somatic variants in the atomized output) ([#480](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/480)) ([b8bf25c](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/b8bf25cc276f84f41cb572b74d39616a64589c29))
+
+## [6.11.1](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.11.0...v6.11.1) (2026-10-18)
+
+
+### Bug Fixes
+
+* siglasso install, ensure failure to install is reported ([#473](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/473)) ([412bf28](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/412bf28c2f2b9493caa6552cf865236612d17253))
+* update to varlociraptor 8.12.0
+
+## [6.11.0](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.10.1...v6.11.0) (2026-10-06)
+
+
+### Features
+
+* detect sample swaps with somalier ([#464](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/464)) ([018b5fe](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/018b5fea7f40dcbc442e3886a47c4ea0cbcc3513))
+* enable genebe linkout in variant oncoprint; support atomization of variants; use parquet for tabular intermediate results; use narrow oncoprint with &gt;=10 samples/groups ([#469](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/469)) ([cabf658](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/cabf658cdf57f997a74a36c0885c3059d7934fa4))
+* expose freebayes --use-best-n-alleles via params/freebayes ([#471](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/471)) ([87753ef](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/87753efba1e48e1cc5949ed0e7305b91182425b0))
+
+
+### Bug Fixes
+
+* declare the freebayes config keys the workflow actually reads ([#470](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/470)) ([ce165d5](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/ce165d57dc3bd3f99b6766e2d61caa9af77ed4bd))
+
+## [6.10.1](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.10.0...v6.10.1) (2026-09-07)
+
+
+### Bug Fixes
+
+* require latest snakemake containing a bugfix for vg parallelization ([4f385a9](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/4f385a9c682bbee26f671e71e3f379656b814a6e))
+
+
+### Performance Improvements
+
+* share oncoprint heatmap color domains ([#468](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/468)) ([235c42f](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/235c42f2666b7e05784ee4a7f2ab58eb79c7475d))
+* update datavzrd wrapper to 9.17.1 ([#467](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/467)) ([ec08825](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/ec0882562218361fb33ecf2d1f63ea1457195b09))
+
 ## [6.10.0](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.9.2...v6.10.0) (2026-08-04)
 
 
