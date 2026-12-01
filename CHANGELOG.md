@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.12.1](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.12.0...v6.12.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* update varlociraptor version to 8.13.0 ([#492](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/492)) ([7518635](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/7518635eafc88d4ab3b7a1e7fc646122f3a7f61f))
+
 ## [6.12.0](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.11.4...v6.12.0) (2026-11-18)
 
 
