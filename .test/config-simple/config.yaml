@@ -61,6 +61,15 @@ calling:
         filter: moderate
         desc: Variants with moderate impact
 
+taxonomic_profiling:
+  activate: true
+  organism_groups:
+    - viral:complete-genomes
+  # TODO add later again, ganon2 currently fails to download the necessary
+  # taxonomy data
+  # taxids:
+  #   - 562:reference-genomes
+
 annotations:
   vcfs:
     activate: true
