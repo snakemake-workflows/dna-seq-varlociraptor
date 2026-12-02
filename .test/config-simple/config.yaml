@@ -49,14 +49,15 @@ calling:
     moderate: "'MODERATE' in ANN['IMPACT']"
   fdr-control:
     threshold: 0.05
-    local: true
+    mode: local-smart
     events:
       present:
         report: false
         varlociraptor:
-          - x
           - y
           - both
+        as_artifact:
+          - x
         filter: moderate
         desc: Variants with moderate impact
 

@@ -33,6 +33,10 @@ definitions:
         type: array
         items:
           type: string
+      as_artifact:
+        type: array
+        items:
+          type: string
       filter:
         anyOf:
           - type: string
