@@ -1068,11 +1068,20 @@ def get_fdr_control_params(wildcards):
 
     retain_artifacts = "--smart-retain-artifacts" if retain_artifacts else ""
 
+    as_artifact = lookup(
+        dpath="as_artifact",
+        within=query,
+        default=[],
+    )
+    if as_artifact:
+        as_artifact = f'--as-artifact {" ".join(as_artifact)}'
+
     return {
         "threshold": threshold,
         "events": events,
         "mode": mode,
         "retain_artifacts": retain_artifacts,
+        "as_artifact": as_artifact,
         "local": local,
         "filter": query.get("filter"),
     }

@@ -77,7 +77,7 @@ rule control_fdr:
     params:
         query=get_fdr_control_params,
     shell:
-        "varlociraptor filter-calls control-fdr {input} {params.query[mode]} --var {wildcards.vartype} "
+        "varlociraptor filter-calls control-fdr {input} {params.query[mode]} {params.query[as_artifact]} --var {wildcards.vartype} "
         "--events {params.query[events]} --fdr {params.query[threshold]} {params.query[retain_artifacts]} > {output} 2> {log}"
 
 
