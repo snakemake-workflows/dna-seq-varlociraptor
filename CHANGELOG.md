@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.13.0](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.12.1...v6.13.0) (2026-12-03)
+
+
+### Features
+
+* taxonomic profiling with ganon ([#476](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/476)) ([52d9de8](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/52d9de8e5c3aa5c4ede54bdfb15c8c7ba81fffcc))
+
 ## [6.12.1](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.12.0...v6.12.1) (2026-11-30)
 
 
