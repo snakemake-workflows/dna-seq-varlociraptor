@@ -33,6 +33,10 @@ definitions:
         type: array
         items:
           type: string
+      as_artifact:
+        type: array
+        items:
+          type: string
       filter:
         anyOf:
           - type: string
@@ -170,14 +174,7 @@ properties:
           annotation_fields:
             type: array
             items:
-               anyOf:
-                - type: string
-                - type: object
-                  properties:
-                    name:
-                      type: string
-                    expr:
-                      type: string
+              type: string
     generate_excel:
       type: boolean
     required:
@@ -188,6 +185,22 @@ properties:
     properties:
       activate:
         type: boolean
+    required:
+      - activate
+
+  taxonomic_profiling:
+    type: object
+    properties:
+      activate:
+        type: boolean
+      organism_groups:
+        type: array
+        items:
+          type: string
+      taxids:
+        type: array
+        items:
+          type: string
     required:
       - activate
 
@@ -256,6 +269,12 @@ properties:
         type: boolean
 
   calc_consensus_reads:
+    type: object
+    properties:
+      activate:
+        type: boolean
+
+  sample_swaps:
     type: object
     properties:
       activate:

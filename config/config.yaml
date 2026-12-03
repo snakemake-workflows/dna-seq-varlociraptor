@@ -86,6 +86,36 @@ mutational_signatures:
     # select events (callsets, defined under calling/fdr-control/events) to evaluate
     - some_id
 
+# Taxonomic profiling of the reads of each sample with ganon2 (https://pirovc.github.io/ganon).
+taxonomic_profiling:
+  activate: false
+  hide:
+    - Homo sapiens
+  # Any organism group or taxid specified has to be suffixed with info on which genomes to download
+  # (reference-genomes, complete-and-reference-genomes, complete-genomes, all-genomes).
+  # Note that certain groups don't have pure reference genomes and require complete genomes as well (e.g. viral).
+  # See https://pirovc.github.io/ganon/default_databases/#commonly-used-sub-sets.
+  #
+  # NCBI organism groups to add to the database. Available: archaea, bacteria,
+  # fungi, human, invertebrate, metagenomes, other, plant, protozoa,
+  # vertebrate_mammalian, vertebrate_other, viral (see https://pirovc.github.io/ganon/default_databases).
+  # Important: ensure that the species you map to is included here, in order to catch
+  # accidentally unmapped genes. You can hide that species with the "hide" setting.
+  organism_groups:
+    - bacteria:reference-genomes
+    - archaea:reference-genomes
+    - viral:complete-and-reference-genomes
+    - human:all-genomes
+  # In addition, specify individual taxids (https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi).
+  # taxids:
+  #   - 562:reference-genomes
+
+sample_swaps:
+  # Detection of sample swaps within the dataset using somalier.
+  # Requires matching samples from the same individuals in order to make sense.
+  # Note: currently failing due to a bug in somalier, fix is pending here https://github.com/brentp/somalier/pull/173
+  activate: false
+
 # Sets the minimum average coverage for each gene.
 # Genes with lower average coverage will not be concidered in gene coverage datavzrd report
 # If not present min_avg_coverage will be set to 0 rendering all genes.
@@ -149,7 +179,7 @@ calling:
     # (see gene_list_filter below). By this, you can e.g. conduct a virtual panel analysis
     # while massively speeding up the varlociraptor based evaluation of the variants.
     # See https://github.com/vembrane/vembrane
-    candidates: "'MODERATE' in ANN['IMPACT']"
+    candidates: "ANN['IMPACT'] in ['MODERATE', 'HIGH']"
     # Add any number of named filters here (replace myfilter with a reasonable name,
     # and add more below). Filtering happens with the vembrane filter language
     # (see https://github.com/vembrane/vembrane), and you can refer to any fields that
@@ -199,9 +229,16 @@ calling:
           # Add varlociraptor events to aggregated over.
           # The probability for the union of these events is used for controlling
           # the FDR.
-          - present
           - somatic_tumor_high
           - somatic_tumor_medium
+        # # Optionally name varlociraptor events that shall be considered as an artifact
+        # # (in addition to the default artifact event of varlociraptor).
+        # # Only relevent in local-smart/global-smart fdr-control mode.
+        # # An example use case is FFPE filtering, where one might have special
+        # # FFPE artifact events, see
+        # # https://varlociraptor.github.io/varlociraptor-scenarios/scenarios/ffpe-artifact-handling
+        # as_artifact:
+        # - present
         filter: # myfilter
           # Add any number of filters here.
           # A single filter can be set as string.
@@ -290,7 +327,13 @@ annotations:
 tables:
   activate: false
   output:
-    # Uncomment and add VEP annotation fields to include (IMPACT, Consequence, Feature, SYMBOL, and HGVSp are always included)
+    # VEP annotation fields to include in addition to the always included ones
+    # (SYMBOL, Gene, Feature, IMPACT, Consequence, HGVSc, HGVSp, HGVSg, CLIN_SIG,
+    # MAX_AF, Protein_position, Amino_acids, CANONICAL, MANE_PLUS_CLINICAL) and
+    # the fields of the configured VEP plugins. Fields without a predefined
+    # column are placed after the built-in annotation columns, in the order
+    # given here. Each field has to be present in the VEP output. SWISSPROT is
+    # only passed on to the MAF output unless requested here.
     annotation_fields:
       - EXON
     event_prob: true

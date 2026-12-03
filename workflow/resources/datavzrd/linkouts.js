@@ -61,7 +61,8 @@ function hgvsc_dropdown(value, row) {
     }
 
     function decipher_genomics_link(row) {
-        gene = row.gene;
+        // DECIPHER resolves gene symbols as well as Ensembl gene ids
+        let gene = row.symbol;
         return `https://www.deciphergenomics.org/gene/${gene}/overview/management-therapies/therapies`
     }
 
@@ -81,6 +82,25 @@ function hgvsc_dropdown(value, row) {
         let residue = row["protein position"]
         const url_prefix = "https://alphamissense.hegelab.org/hotspot?uid="
         return `${url_prefix}${swissprot}&resi=${residue}`
+      }
+      return ``
+    }
+
+  function protvar_link(row) {
+      // ProtVar only accepts RefSeq accessions in HGVS c. notation and only
+      // single-nucleotide variants, hence the genomic link.
+      let ref = row["reference allele"];
+      let alt = row["alternative allele"];
+      let consequence = String(row.consequence || "");
+      let position = parseInt(row.position, 10);
+      let nucleotide_regex = /^[ACGT]$/;
+      let chromosome_regex = /^[0-9A-Za-z_.]+$/;
+      if ( ( row.build === "GRCh38" || row.build === "GRCh37" ) &&
+           ref && alt && ref.match(nucleotide_regex) && alt.match(nucleotide_regex) &&
+           row.chromosome && chromosome_regex.test(row.chromosome) && Number.isInteger(position) &&
+           ( consequence.includes("missense variant") || consequence.includes("stop gained") ) ) {
+        const url_prefix = "https://www.ebi.ac.uk/ProtVar/g/"
+        return `${url_prefix}${row.chromosome}/${position}/${ref}/${alt}?assembly=${row.build.toLowerCase()}`
       }
       return ``
     }
@@ -117,6 +137,11 @@ function hgvsc_dropdown(value, row) {
   let alphamissense_url = alphamissense_link(row);
   if (alphamissense_url != "") {
       links = `${links}<a class="dropdown-item" href='${alphamissense_url}' target='_blank' rel='noopener noreferrer' >AlphaMissense</a>`
+  }
+
+  let protvar_url = protvar_link(row);
+  if (protvar_url != "") {
+      links = `${links}<a class="dropdown-item" href='${protvar_url}' target='_blank' rel='noopener noreferrer' >ProtVar</a>`
   }
   if ( links ) {
     let dropdown = `<div class="btn-group">

@@ -3,4 +3,4 @@ channels:
   - bioconda
   - nodefaults
 dependencies:
-  - kmc =3.2
+  - ganon =2.4.4
