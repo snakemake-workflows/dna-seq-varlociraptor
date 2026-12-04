@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.13.1](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.13.0...v6.13.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* update somalier to 0.3.7, fixing the rule somalier_find_sites ([#495](https://github.com/snakemake-workflows/dna-seq-varlociraptor/issues/495)) ([1ceedf6](https://github.com/snakemake-workflows/dna-seq-varlociraptor/commit/1ceedf6cdf6f1a9250eddc235487400467aea8f7))
+
 ## [6.13.0](https://github.com/snakemake-workflows/dna-seq-varlociraptor/compare/v6.12.1...v6.13.0) (2026-12-03)
 
 
