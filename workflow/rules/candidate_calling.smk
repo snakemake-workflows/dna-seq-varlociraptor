@@ -10,6 +10,8 @@ rule freebayes:
         "results/candidate-calls/freebayes/{group}/{group}.bcf",
     log:
         "logs/freebayes/{group}.log",
+    group:
+        "freebayes"
     threads: 96  # with more cores, we expect freebayes to become too IO bound and memory hungry
     params:
         # genotyping is performed by varlociraptor, hence we deactivate it in freebayes by
@@ -32,6 +34,8 @@ rule freebayes_atomize:
         pipe("results/atomized-candidate-calls/freebayes/{group}/{group}.unsorted.bcf"),
     log:
         "logs/atomize/freebayes/{group}/{group}.log",
+    group:
+        "freebayes"
     params:
         extra="--atomize --check-ref s --rm-dup exact -m-any --atom-overlaps .",
     wrapper:
@@ -45,6 +49,8 @@ rule freebayes_atomize_sort:
         "results/atomized-candidate-calls/freebayes/{group}/{group}.bcf",
     log:
         "logs/bcftools/sort-atomized/freebayes/{group}/{group}.log",
+    group:
+        "freebayes"
     resources:
         mem_mb=8000,
     wrapper:
@@ -62,6 +68,8 @@ rule delly:
         "results/candidate-calls/delly/{group}/{group}.bcf",
     log:
         "logs/delly/{group}.log",
+    group:
+        "delly"
     threads: lambda _, input: len(input.alns)  # delly parallelizes over the number of samples
     params:
         extra=config["params"].get("delly", ""),
@@ -77,6 +85,8 @@ rule fix_delly_calls:
         "results/candidate-calls/delly/{group}/{group}.no_bnds.bcf",
     log:
         "logs/fix_delly_calls/{group}.log",
+    group:
+        "delly"
     conda:
         "../envs/bcftools.yaml"
     shell:
@@ -94,6 +104,8 @@ rule filter_offtarget_variants:
         "results/candidate-calls/{caller}/filtered/{group}/{group}.bcf",
     log:
         "logs/filter_offtarget_variants/{group}/{group}.{caller}.log",
+    group:
+        "{caller}"
     params:
         extra="",
     wrapper:
@@ -111,6 +123,8 @@ rule scatter_candidates:
         ),
     log:
         "logs/scatter-candidates/{caller}/{group}/{group}.log",
+    group:
+        "varlociraptor-preprocess-{group}"
     conda:
         "../envs/rbt.yaml"
     shell:

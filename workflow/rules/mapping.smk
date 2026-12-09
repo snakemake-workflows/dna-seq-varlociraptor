@@ -6,6 +6,8 @@ rule map_reads_bwa:
         temp("results/mapped/bwa/{sample}.bam"),
     log:
         "logs/bwa_mem/{sample}.log",
+    group:
+        "mapping"
     threads: 8
     params:
         extra=get_read_group("-R "),
@@ -30,6 +32,8 @@ rule map_reads_vg:
         "logs/mapped/vg/{sample}.log",
     benchmark:
         "benchmarks/vg_giraffe/{sample}.tsv"
+    group:
+        "mapping"
     threads: 64
     params:
         # TODO replace with join_params once released
@@ -46,6 +50,8 @@ rule postprocess_vg_alignments:
         pipe("results/mapped/vg/{sample}.bam"),
     log:
         "logs/reheader/{sample}.log",
+    group:
+        "mapping"
     conda:
         "../envs/samtools.yaml"
     params:
@@ -67,6 +73,8 @@ rule sort_alignments:
         temp("results/mapped/{aligner}/{sample}.sorted.bam"),
     log:
         "logs/sort/{aligner}/{sample}.log",
+    group:
+        "mapping"
     threads: 16
     resources:
         mem_mb=32000,
@@ -82,6 +90,8 @@ rule annotate_umis:
         temp("results/mapped/{aligner}/{sample}.annotated.bam"),
     log:
         "logs/annotate_bam/{aligner}/{sample}.log",
+    group:
+        "mapping"
     conda:
         "../envs/umi_tools.yaml"
     shell:
@@ -96,6 +106,8 @@ rule mark_duplicates:
         metrics="results/qc/dedup/{sample}.metrics.txt",
     log:
         "logs/picard/dedup/{sample}.log",
+    group:
+        "mapping"
     resources:
         #https://broadinstitute.github.io/picard/faq.html
         mem_mb=3000,
@@ -115,6 +127,8 @@ rule calc_consensus_reads:
         skipped=temp("results/consensus/{sample}.skipped.bam"),
     log:
         "logs/consensus/{sample}.log",
+    group:
+        "mapping"
     conda:
         "../envs/rbt.yaml"
     shell:
@@ -131,6 +145,8 @@ rule map_consensus_reads:
         "logs/bwa_mem/{sample}.{read_type}.consensus.log",
     wildcard_constraints:
         read_type="pe|se",
+    group:
+        "mapping"
     threads: 8
     params:
         index=lambda w, input: os.path.splitext(input.idx[0])[0],
@@ -150,6 +166,8 @@ rule merge_consensus_reads:
         temp("results/consensus/{sample}.merged.bam"),
     log:
         "logs/samtools_merge/{sample}.log",
+    group:
+        "mapping"
     threads: 8
     wrapper:
         "v9.15.0/bio/samtools/merge"
@@ -162,6 +180,8 @@ rule sort_consensus_reads:
         temp("results/consensus/{sample}.bam"),
     log:
         "logs/samtools_sort/{sample}.log",
+    group:
+        "mapping"
     threads: 16
     resources:
         mem=64000,
@@ -182,6 +202,8 @@ rule splitncigarreads:
         temp("results/split/{sample}.bam"),
     log:
         "logs/gatk/splitNCIGARreads/{sample}.log",
+    group:
+        "mapping"
     resources:
         mem_mb=1024,
     params:
@@ -204,6 +226,8 @@ rule recalibrate_base_qualities:
         recal_table=temp("results/recal/{sample}.grp"),
     log:
         "logs/gatk/baserecalibrator/{sample}.log",
+    group:
+        "mapping"
     threads: 8
     resources:
         mem_mb=1024,
@@ -230,6 +254,8 @@ rule apply_bqsr:
         bai="results/recal/{sample}.bai",
     log:
         "logs/gatk/gatk_applybqsr/{sample}.log",
+    group:
+        "mapping"
     params:
         extra=config["params"]["gatk"]["applyBQSR"],  # optional
         java_opts="",  # optional

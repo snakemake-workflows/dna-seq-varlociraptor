@@ -31,6 +31,8 @@ rule varlociraptor_alignment_properties:
         "results/alignment-properties/{group}/{sample}.json",
     log:
         "logs/varlociraptor/estimate-alignment-properties/{group}/{sample}.log",
+    group:
+        "varlociraptor-preprocess-{group}"
     conda:
         "../envs/varlociraptor.yaml"
     shell:
@@ -51,6 +53,8 @@ rule varlociraptor_preprocess:
         "logs/varlociraptor/preprocess/{group}/{sample}.{caller}.{scatteritem}.log",
     benchmark:
         "benchmarks/varlociraptor/preprocess/{group}/{sample}.{caller}.{scatteritem}.tsv"
+    group:
+        "varlociraptor-preprocess-{group}"
     conda:
         "../envs/varlociraptor.yaml"
     params:
@@ -73,6 +77,8 @@ rule varlociraptor_call:
         "logs/varlociraptor/call/{caller}/{group}.{scatteritem}.log",
     benchmark:
         "benchmarks/varlociraptor/call/{group}/{group}.{caller}.{scatteritem}.tsv"
+    group:
+        "varlociraptor-call"
     conda:
         "../envs/varlociraptor.yaml"
     params:
@@ -96,6 +102,8 @@ rule sort_calls:
         temp("results/calls/varlociraptor/{caller}/{group}/{group}.{scatteritem}.bcf"),
     log:
         "logs/bcf-sort/{group}/{group}.{caller}.{scatteritem}.log",
+    group:
+        "varlociraptor-call"
     resources:
         mem_mb=8000,
     params:
@@ -115,6 +123,8 @@ rule bcftools_concat:
         "results/calls/varlociraptor/{group}/{group}.{calling_type}.{scatteritem}.bcf",
     log:
         "logs/concat-calls/{group}/{group}.{calling_type}.{scatteritem}.log",
+    group:
+        "varlociraptor-call"
     params:
         extra="-a",  # TODO Check this
     wrapper:
