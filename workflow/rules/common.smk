@@ -547,6 +547,7 @@ def get_sample_fastqs(sample):
 
 
 def get_giraffe_extra(wildcards, input):
+    breakpoint()
     preset = {
         "ONT": "r10",
         "PACBIO": "hifi",
