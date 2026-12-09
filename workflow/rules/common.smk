@@ -549,7 +549,7 @@ def get_sample_fastqs(sample):
 def get_giraffe_extra(wildcards, input):
     # a sample can occur multiple times in the sample sheet,
     # e.g. when it is used in several groups.
-    platforms = samples.loc[wildcards.sample, "platform"].unique()
+    platforms = samples.loc[[wildcards.sample], "platform"].unique()
     if platforms.size > 1:
         raise ValueError(
             f"Sample {wildcards.sample} has multiple platforms: {platforms}"
