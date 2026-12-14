@@ -82,6 +82,19 @@ rule sort_alignments:
         "v9.15.0/bio/samtools/sort"
 
 
+rule bam_index:
+    input:
+        "{prefix}.bam",
+    output:
+        temp("{prefix}.bai"),
+    log:
+        "logs/bam-index/{prefix}.log",
+    group:
+        "mapping"
+    wrapper:
+        "v9.15.0/bio/samtools/index"
+
+
 rule annotate_umis:
     input:
         bam="results/mapped/{aligner}/{sample}.sorted.bam",

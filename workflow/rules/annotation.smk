@@ -115,10 +115,10 @@ use rule bcf_index as annotated_index with:
         "results/calls/{annotation}.bcf.csi",
     log:
         "logs/bcf-index/annotation/{annotation}.log",
+    wildcard_constraints:
+        annotation="(?!varlociraptor).+",
     group:
         "annotation"
-    wildcard_constraints:
-        annotation="(?!varlociraptor).+"
 
 
 ruleorder: annotated_index > bcf_index
