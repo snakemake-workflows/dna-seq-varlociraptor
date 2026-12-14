@@ -115,6 +115,21 @@ rule sort_calls:
         "v2.6.0/bio/bcftools/sort"
 
 
+# TODO extend snakemake to allow reusing bcf_index inside the group "varlociraptor-call"
+use rule bcf_index as called_index with:
+    input:
+        "results/calls/varlociraptor/{caller}/{group}/{group}.{scatteritem}.bcf",
+    output:
+        "results/calls/varlociraptor/{caller}/{group}/{group}.{scatteritem}.bcf.csi",
+    log:
+        "logs/bcf-index/varlociraptor/{caller}/{group}.{scatteritem}.log",
+    group:
+        "varlociraptor-call"
+
+
+ruleorder: called_index > bcf_index
+
+
 rule bcftools_concat:
     input:
         calls=get_scattered_calls(),

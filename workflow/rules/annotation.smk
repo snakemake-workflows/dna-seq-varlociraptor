@@ -107,7 +107,14 @@ rule annotate_dgidb:
         "rbt vcf-annotate-dgidb {input} {params.datasources} > {output} 2> {log}"
 
 
+# TODO extend snakemake to allow reusing bcf_index inside the group "annotation"
 use rule bcf_index as annotated_index with:
+    input:
+        "results/calls/{annotation}.bcf",
+    output:
+        "results/calls/{annotation}.bcf.csi",
+    log:
+        "logs/bcf-index/annotation/{annotation}.log",
     group:
         "annotation"
 

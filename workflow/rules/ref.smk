@@ -181,7 +181,7 @@ if is_activated("ref/pangenome"):
             "../envs/vg.yaml"
         threads: 64
         resources:
-            mem="120GB"
+            mem="120GB",
         params:
             prefix=subpath(output[0], strip_suffix=".dist"),
         shell:
