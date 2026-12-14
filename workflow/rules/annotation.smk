@@ -117,6 +117,8 @@ use rule bcf_index as annotated_index with:
         "logs/bcf-index/annotation/{annotation}.log",
     group:
         "annotation"
+    wildcard_constraints:
+        annotation="(?!varlociraptor).+"
 
 
 ruleorder: annotated_index > bcf_index
