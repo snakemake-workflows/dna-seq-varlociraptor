@@ -184,9 +184,10 @@ if is_activated("ref/pangenome"):
             mem="120GB",
         params:
             prefix=subpath(output[0], strip_suffix=".dist"),
+            target_mem=lambda wildcards, resources: max(resources.mem_mb - 10000, 20000)
         shell:
             "vg autoindex --workflow sr-giraffe --workflow lr-giraffe --threads {threads} "
-            "--gbz {input} --prefix {params.prefix} {output} {input} 2> {log}"
+            "--gbz {input} --target-mem {params.target_mem} --prefix {params.prefix} {output} {input} 2> {log}"
 
     rule get_reference_paths:
         input:
