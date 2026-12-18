@@ -35,6 +35,8 @@ rule map_reads_vg:
     group:
         "mapping"
     threads: 64
+    resources:
+        mem="200GB",
     params:
         # TODO replace with join_params once released
         extra=get_giraffe_extra,
