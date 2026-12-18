@@ -40,7 +40,7 @@ rule map_reads_vg:
         extra=get_giraffe_extra,
         sorting="none",
     wrapper:
-        "v9.9.0/bio/vg/giraffe"
+        "dbg/vg-giraffe-omp-num-threads/bio/vg/giraffe"
 
 
 rule postprocess_vg_alignments:
