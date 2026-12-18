@@ -40,7 +40,7 @@ rule map_reads_vg:
         extra=get_giraffe_extra,
         sorting="none",
     wrapper:
-        "d1e6d1c945a06c847303bc5dc172771cce9929cc/bio/vg/giraffe"
+        "ce728695640ae6e3b25462d744e1f25c14bd3e17/bio/vg/giraffe"
 
 
 rule postprocess_vg_alignments:
