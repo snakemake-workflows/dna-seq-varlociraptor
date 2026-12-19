@@ -13,6 +13,8 @@ rule freebayes:
     group:
         "freebayes"
     threads: 96  # with more cores, we expect freebayes to become too IO bound and memory hungry
+    resources:
+        mem_mb=lambda wildcards, threads: threads * 1000,
     params:
         # genotyping is performed by varlociraptor, hence we deactivate it in freebayes by
         # always setting --pooled-continuous
