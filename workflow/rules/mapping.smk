@@ -53,7 +53,7 @@ rule postprocess_vg_alignments:
     log:
         "logs/reheader/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     conda:
         "../envs/samtools.yaml"
     params:
@@ -76,7 +76,7 @@ rule sort_alignments:
     log:
         "logs/sort/{aligner}/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     threads: 16
     resources:
         mem_mb=32000,
@@ -92,7 +92,7 @@ rule bam_index:
     log:
         "logs/bam-index/{prefix}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     wrapper:
         "v9.15.0/bio/samtools/index"
 
@@ -106,7 +106,7 @@ rule annotate_umis:
     log:
         "logs/annotate_bam/{aligner}/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     conda:
         "../envs/umi_tools.yaml"
     shell:
@@ -122,7 +122,7 @@ rule mark_duplicates:
     log:
         "logs/picard/dedup/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     resources:
         #https://broadinstitute.github.io/picard/faq.html
         mem_mb=3000,
@@ -143,7 +143,7 @@ rule calc_consensus_reads:
     log:
         "logs/consensus/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     conda:
         "../envs/rbt.yaml"
     shell:
@@ -161,7 +161,7 @@ rule map_consensus_reads:
     wildcard_constraints:
         read_type="pe|se",
     group:
-        "mapping"
+        "mapping-postprocess"
     threads: 8
     params:
         index=lambda w, input: os.path.splitext(input.idx[0])[0],
@@ -182,7 +182,7 @@ rule merge_consensus_reads:
     log:
         "logs/samtools_merge/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     threads: 8
     wrapper:
         "v9.15.0/bio/samtools/merge"
@@ -196,7 +196,7 @@ rule sort_consensus_reads:
     log:
         "logs/samtools_sort/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     threads: 16
     resources:
         mem=64000,
@@ -218,7 +218,7 @@ rule splitncigarreads:
     log:
         "logs/gatk/splitNCIGARreads/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     resources:
         mem_mb=1024,
     params:
@@ -242,7 +242,7 @@ rule recalibrate_base_qualities:
     log:
         "logs/gatk/baserecalibrator/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     threads: 8
     resources:
         mem_mb=1024,
@@ -270,7 +270,7 @@ rule apply_bqsr:
     log:
         "logs/gatk/gatk_applybqsr/{sample}.log",
     group:
-        "mapping"
+        "mapping-postprocess"
     params:
         extra=config["params"]["gatk"]["applyBQSR"],  # optional
         java_opts="",  # optional
