@@ -6,8 +6,6 @@ rule map_reads_bwa:
         temp("results/mapped/bwa/{sample}.bam"),
     log:
         "logs/bwa_mem/{sample}.log",
-    group:
-        "mapping"
     threads: 8
     params:
         extra=get_read_group("-R "),
@@ -32,8 +30,6 @@ rule map_reads_vg:
         "logs/mapped/vg/{sample}.log",
     benchmark:
         "benchmarks/vg_giraffe/{sample}.tsv"
-    group:
-        "mapping"
     threads: 64
     resources:
         mem="200GB",
