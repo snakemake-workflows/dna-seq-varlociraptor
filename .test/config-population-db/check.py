@@ -11,7 +11,7 @@ import sys
 import pandas as pd
 
 # Written by hand from population.vcf: samples with an AF above 0 for the
-# exact position and alternative allele, as "sample:AF".
+# exact position, reference and alternative allele, as "sample:AF".
 EXPECTED = {
     ("1", 100, "C", "T"): "P1:0.25,P2:0.50",
     # no entry at 150; the entry at 120 has the same alternative allele
@@ -20,6 +20,9 @@ EXPECTED = {
     ("1", 200, "A", "G"): "P1:0.75",
     # second record at the same position, with another alternative allele
     ("1", 200, "A", "T"): "P2:0.25",
+    # same position and alternative allele, different reference allele
+    ("1", 400, "CT", "A"): "P1:0.25",
+    ("1", 400, "C", "A"): "P2:0.75",
     ("1", 1500, "G", "C"): "P1:0.50",
     # every AF is missing
     ("1", 1600, "T", "C"): None,

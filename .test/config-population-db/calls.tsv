@@ -5,6 +5,8 @@ chromosome	position	reference allele	alternative allele	gene	symbol	impact	conse
 1	200	A	G	ENSG1	GENE1	MODIFIER	upstream_gene_variant						0.9	0.4
 1	200	A	G	ENSG1	GENE1	HIGH	stop_gained	pathogenic	Q/*	True			0.9	0.4
 1	200	A	T	ENSG1	GENE1	MODERATE	missense_variant		Q/L	True			0.9	0.4
+1	400	CT	A	ENSG1	GENE1	HIGH	frameshift_variant		L/X	True			0.9	0.4
+1	400	C	A	ENSG1	GENE1	MODERATE	missense_variant		L/I	True			0.9	0.4
 1	1500	G	C	ENSG2	GENE2	MODERATE	missense_variant|splice_region_variant		G/A	True			0.9	0.4
 1	1600	T	C	ENSG2	GENE2	MODERATE	missense_variant		S/P	True			0.9	0.4
 2	100	G	A	ENSG3	GENE3	MODERATE	missense_variant		R/Q	True			0.9	0.4
