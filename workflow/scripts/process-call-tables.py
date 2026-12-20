@@ -154,7 +154,7 @@ class PopulationDb:
         self.bcf = pysam.VariantFile(path)
 
     def variants(
-        self, contig: str, pos: int, alt: str
+        self, contig: str, pos: int, ref: str, alt: str
     ) -> Generator[pysam.VariantRecord, None, None]:
         """Return variants at given position"""
         if not self._is_in_interval(contig, pos):
@@ -162,7 +162,7 @@ class PopulationDb:
             self.pos = pos
             self._variants = self._load_variants()
         for variant in self._variants:
-            if variant.pos == pos and variant.alts[0] == alt:
+            if variant.pos == pos and variant.ref == ref and variant.alts[0] == alt:
                 yield variant
             if variant.pos > pos:
                 break
@@ -170,7 +170,10 @@ class PopulationDb:
     def annotate_row(self, row):
         # TODO: deal with SVs
         db_vars = self.variants(
-            row["chromosome"], row["position"], row["alternative allele"]
+            row["chromosome"],
+            row["position"],
+            row["reference allele"],
+            row["alternative allele"],
         )
         return ",".join(
             [
@@ -184,7 +187,9 @@ class PopulationDb:
         )
 
     def _load_variants(self):
-        return self.bcf.fetch(str(self.contig), self.pos - 1, self.end)
+        # Keep the records in a list: variants() is called once per row and
+        # goes over the window again each time, which an iterator cannot do.
+        return list(self.bcf.fetch(str(self.contig), self.pos - 1, self.end))
 
     @property
     def end(self):

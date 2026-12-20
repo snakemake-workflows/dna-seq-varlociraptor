@@ -1,0 +1,40 @@
+# The check comes first: it is the default target.
+rule check_population_db_annotation:
+    input:
+        calls="results/population-db-test/calls.postprocessed.parquet",
+        population=".test/config-population-db/population.vcf",
+    conda:
+        "../../workflow/envs/pystats.yaml"
+    script:
+        "check.py"
+
+
+rule process_call_tables:
+    input:
+        calls="results/population-db-test/calls.parquet",
+        population_db="results/population-db-test/population.bcf",
+        population_db_idx="results/population-db-test/population.bcf.csi",
+    output:
+        "results/population-db-test/calls.postprocessed.parquet",
+    log:
+        "logs/population-db-test/process_call_tables.log",
+    conda:
+        "../../workflow/envs/pystats.yaml"
+    params:
+        sorting=[],
+    script:
+        "../../workflow/scripts/process-call-tables.py"
+
+
+rule prepare_population_db_test:
+    input:
+        calls=".test/config-population-db/calls.tsv",
+        population=".test/config-population-db/population.vcf",
+    output:
+        calls="results/population-db-test/calls.parquet",
+        population_db="results/population-db-test/population.bcf",
+        population_db_idx="results/population-db-test/population.bcf.csi",
+    conda:
+        "../../workflow/envs/pystats.yaml"
+    script:
+        "prepare.py"
