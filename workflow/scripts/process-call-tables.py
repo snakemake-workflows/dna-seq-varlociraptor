@@ -184,7 +184,9 @@ class PopulationDb:
         )
 
     def _load_variants(self):
-        return self.bcf.fetch(str(self.contig), self.pos - 1, self.end)
+        # Keep the records in a list: variants() is called once per row and
+        # goes over the window again each time, which an iterator cannot do.
+        return list(self.bcf.fetch(str(self.contig), self.pos - 1, self.end))
 
     @property
     def end(self):
