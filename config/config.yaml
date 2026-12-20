@@ -192,7 +192,8 @@ calling:
     # If you need to use vembrane command line options beyond the filter expression,
     # please use the filter sub-structure with 'expression:' for the filter expression
     # and "aux-files:" for additional files with IDs for filtering. This can for example
-    # be used for filtering by gene lists (with a file containing one gene name per line).
+    # be used for filtering by gene lists (with a file containing one gene symbol per line,
+    # as in the SYMBOL field of the VEP annotation; use ANN['Gene'] instead for Ensembl gene ids).
     gene_list_filter:
       aux-files:
         super_interesting_genes: "config/super_interesting_genes.tsv"
