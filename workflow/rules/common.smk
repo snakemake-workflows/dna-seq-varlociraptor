@@ -971,7 +971,6 @@ def get_candidate_calls(wc):
 
 
 def _get_report_batch(calling_type, batch):
-    breakpoint()
     if batch == "all":
         _groups = variants_groups if calling_type == "variants" else fusions_groups
     else:
